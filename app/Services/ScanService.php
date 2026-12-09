@@ -14,6 +14,7 @@ class ScanService
         private ReturnCheckService $returns,
         private PackingChecklistService $checklist,
         private ScanModeService $modes,
+        private WeeklyScheduleService $schedule,
     ) {}
 
     /**
@@ -60,6 +61,7 @@ class ScanService
         }
 
         $user = $item->user;
+        $this->schedule->syncFor($user);
         $activity = $user->activeActivity;
 
         if (! $activity) {

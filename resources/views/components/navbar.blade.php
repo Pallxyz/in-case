@@ -8,13 +8,10 @@
     ];
 @endphp
 
-<header x-data="{ open: false }" class="sticky top-0 z-50 border-b border-border/70 bg-background/80 backdrop-blur-xl">
+<header x-data="{ open: false }" class="sticky top-0 z-50 border-b border-border bg-background">
     <nav class="mx-auto flex h-16 max-w-[1280px] items-center justify-between px-6">
         <a href="#" class="flex items-center gap-2">
-            <span class="flex h-9 w-9 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-                <x-icon.scan-line class="h-5 w-5" :stroke-width="2" />
-            </span>
-            <span class="text-lg font-bold tracking-tight text-foreground">InCase</span>
+            <x-logo />
         </a>
 
         <div class="hidden items-center gap-8 md:flex">
@@ -29,10 +26,10 @@
         </div>
 
        <div class="hidden items-center gap-3 md:flex">
-    <x-ui.button variant="ghost" href="{{ route('login') }}" class="rounded-full font-medium">
+    <x-ui.button variant="ghost" href="{{ route('login') }}" class="rounded-lg font-medium">
         Masuk
     </x-ui.button>
-    <x-ui.button href="{{ route('register') }}" class="rounded-full font-medium">Mulai Sekarang</x-ui.button>
+    <x-ui.button href="{{ route('register') }}" class="rounded-lg font-medium">Mulai Sekarang</x-ui.button>
 </div>
 
         <button
@@ -58,10 +55,10 @@
                 </a>
             @endforeach
             <div class="mt-3 flex flex-col gap-2">
-    <x-ui.button variant="ghost" href="{{ route('login') }}" class="w-full rounded-full font-medium">
+    <x-ui.button variant="ghost" href="{{ route('login') }}" class="w-full rounded-lg font-medium">
         Masuk
     </x-ui.button>
-    <x-ui.button href="{{ route('register') }}" class="w-full rounded-full font-medium">Mulai Sekarang</x-ui.button>
+    <x-ui.button href="{{ route('register') }}" class="w-full rounded-lg font-medium">Mulai Sekarang</x-ui.button>
 </div>
         </div>
     </div>

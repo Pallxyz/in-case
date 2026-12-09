@@ -1,6 +1,6 @@
 # InCase
 
-Aplikasi web untuk memastikan **tidak ada barang yang tertinggal**. Barang ditempeli stiker RFID, lalu dipindai ke box sebelum berangkat dan sebelum pulang. Cocok untuk sekolah, traveling, hiking, atau kegiatan apa pun.
+Aplikasi web untuk memastikan **tidak ada barang yang tertinggal**. Barang ditempeli stiker RFID, lalu dipindai ke box sebelum berangkat dan sebelum pulang. Cocok untuk traveling, hiking, camping, atau perjalanan apa pun: cek barang sebelum berangkat, cek lagi sebelum pulang.
 
 Satu jenis pengguna saja: tanpa peran admin atau guru.
 

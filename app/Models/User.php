@@ -49,7 +49,8 @@ class User extends Authenticatable
     /** Kegiatan yang sedang dipakai untuk scan (maksimal satu per pengguna). */
     public function activeActivity(): HasOne
     {
-        return $this->hasOne(Activity::class)->where('is_active', true);
+        // Kegiatan yang tanggalnya sudah lewat dianggap selesai, jadi tidak lagi aktif.
+        return $this->hasOne(Activity::class)->where('is_active', true)->whereDate('trip_date', '>=', today());
     }
 
     public function scanLogs(): HasMany

@@ -213,14 +213,14 @@ class ScanFlowTest extends TestCase
     {
         [, $activity, $items] = $this->trip(2);
 
-        // Perjalanan lama (kemarin) sudah lengkap.
-        $activity->update(['trip_date' => today()->subDay()]);
+        // Perjalanan hari ini sudah lengkap.
         foreach ($items as $item) {
             $this->scan($item);
         }
         $this->assertCount(0, app(\App\Services\PackingChecklistService::class)->missingItems($activity->fresh()));
 
-        $activity->fresh()->restart();
+        // Diulang untuk besok: scan dihitung dari awal.
+        $activity->fresh()->restart(today()->addDay());
 
         $this->assertCount(2, app(\App\Services\PackingChecklistService::class)->missingItems($activity->fresh()));
     }

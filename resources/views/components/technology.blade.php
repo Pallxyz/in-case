@@ -28,7 +28,7 @@
         <div class="mt-14 flex flex-wrap items-stretch justify-center gap-3">
             @foreach ($flow as $index => $node)
                 <div class="flex items-center gap-3">
-                    <div class="flex w-32 flex-col items-center gap-3 rounded-[20px] border border-border bg-background p-5 text-center shadow-sm">
+                    <div class="flex w-32 flex-col items-center gap-3 rounded-lg border border-border bg-background p-5 text-center shadow-sm">
                         <span class="flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/10 text-primary">
                             <x-dynamic-component :component="'icon.' . $node['icon']" class="h-6 w-6" :stroke-width="1.75" />
                         </span>

@@ -3,7 +3,7 @@
         [
             'icon' => 'nfc',
             'title' => 'Tempelkan RFID pada barang',
-            'description' => 'Pasang RFID sticker pada setiap barang yang ingin dipantau, dari perlengkapan sekolah sampai barang untuk traveling atau hiking.',
+            'description' => 'Pasang RFID sticker pada setiap barang yang ingin dipantau, dari tas kerja sampai barang untuk traveling atau hiking.',
         ],
         [
             'icon' => 'package-plus',

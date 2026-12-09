@@ -376,4 +376,82 @@ class ActivityPagesTest extends TestCase
             ->assertJsonPath('found', true)
             ->assertJsonPath('uid', 'BARU-1');
     }
+
+    public function test_ulangi_kegiatan_dengan_tanggal_baru_menyimpan_daftar_dan_mengosongkan_scan(): void
+    {
+        $user = User::factory()->create();
+        $a = $this->item($user, 'Jaket');
+        $b = $this->item($user, 'Senter');
+        $activity = $this->activity($user, [$a, $b]);
+
+        $this->actingAs($user);
+        $next = today()->addDays(7)->toDateString();
+
+        $this->post(route('activities.restart', $activity), ['trip_date' => $next])
+            ->assertRedirect(route('activities.show', $activity))
+            ->assertSessionHas('success');
+
+        $fresh = $activity->fresh();
+        $this->assertSame($next, $fresh->trip_date->toDateString());
+        $this->assertEqualsCanonicalizing([$a->id, $b->id], $fresh->items()->pluck('items.id')->all());
+        $this->assertCount(2, app(\App\Services\PackingChecklistService::class)->missingItems($fresh));
+    }
+
+    public function test_ulangi_kegiatan_tanpa_tanggal_memakai_hari_ini_dan_tanggal_ngawur_ditolak(): void
+    {
+        $user = User::factory()->create();
+        $activity = $this->activity($user, [$this->item($user, 'Jaket')]);
+        $activity->update(['trip_date' => today()->subDays(3)]);
+
+        $this->actingAs($user);
+
+        $this->post(route('activities.restart', $activity), ['trip_date' => 'bukan-tanggal'])
+            ->assertSessionHasErrors('trip_date');
+
+        $this->post(route('activities.restart', $activity))->assertSessionHasNoErrors();
+        $this->assertSame(today()->toDateString(), $activity->fresh()->trip_date->toDateString());
+    }
+
+    public function test_tanggal_masa_lalu_ditolak_saat_buat_dan_ulangi_tapi_tanggal_lama_boleh_tetap(): void
+    {
+        $user = User::factory()->create();
+        $activity = $this->activity($user, [$this->item($user, 'Jaket')]);
+        $old = today()->subDays(3)->toDateString();
+        $activity->update(['trip_date' => $old]);
+
+        $this->actingAs($user);
+
+        $this->post(route('activities.store'), ['name' => 'Lama', 'trip_date' => $old])
+            ->assertSessionHasErrors('trip_date');
+
+        $this->post(route('activities.restart', $activity), ['trip_date' => $old])
+            ->assertSessionHasErrors('trip_date');
+
+        // Edit tanpa mengubah tanggal lama tetap boleh.
+        $this->put(route('activities.update', $activity), ['name' => 'Ganti Nama', 'trip_date' => $old])
+            ->assertSessionHasNoErrors();
+
+        // Mengubah ke tanggal lain di masa lalu ditolak.
+        $this->put(route('activities.update', $activity), ['name' => 'X', 'trip_date' => today()->subDay()->toDateString()])
+            ->assertSessionHasErrors('trip_date');
+    }
+
+    public function test_kegiatan_yang_tanggalnya_lewat_dianggap_selesai_dan_aktif_lagi_setelah_diulang(): void
+    {
+        $user = User::factory()->create();
+        $activity = $this->activity($user, [$this->item($user, 'Jaket')]);
+        $activity->update(['trip_date' => today()->subDays(2)]);
+
+        $this->actingAs($user);
+
+        $this->assertNull($user->fresh()->activeActivity);
+        $this->assertTrue($activity->fresh()->isFinished());
+        $this->get(route('activities.index'))->assertSee('Selesai');
+
+        $this->post(route('activities.restart', $activity), ['trip_date' => today()->addDays(7)->toDateString()])
+            ->assertSessionHasNoErrors();
+
+        $this->assertSame($activity->id, $user->fresh()->activeActivity?->id);
+        $this->assertFalse($activity->fresh()->isFinished());
+    }
 }

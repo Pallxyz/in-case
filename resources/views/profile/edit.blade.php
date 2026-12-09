@@ -27,21 +27,13 @@
                     @method('PATCH')
 
                     {{-- ============ KARTU IDENTITAS ============ --}}
-                    <div class="overflow-hidden rounded-[24px] border border-border bg-card shadow-sm">
-                        <div class="h-20 bg-gradient-to-br from-primary to-primary/60 sm:h-24"></div>
+                    <div class="overflow-hidden rounded-lg border border-border bg-card shadow-sm">
+                        <div class="h-20 bg-primary sm:h-24"></div>
 
                         <div class="-mt-10 px-5 pb-5 sm:px-8 sm:pb-6">
                             <div>
                                 <div class="relative w-fit">
-                                    @if ($user->avatar)
-                                        <img src="{{ asset('storage/' . $user->avatar) }}" alt="{{ $user->name }}" x-show="!preview"
-                                            class="h-20 w-20 rounded-full border-4 border-card object-cover sm:h-24 sm:w-24">
-                                    @else
-                                        <span x-show="!preview"
-                                            class="flex h-20 w-20 items-center justify-center rounded-full border-4 border-card bg-primary text-2xl font-bold text-primary-foreground sm:h-24 sm:w-24">
-                                            {{ strtoupper(substr($user->name ?? 'N', 0, 1)) }}
-                                        </span>
-                                    @endif
+                                    <x-avatar :user="$user" x-show="!preview" class="h-20 w-20 border-4 border-card sm:h-24 sm:w-24" />
                                     <img x-show="preview" :src="preview" alt="Pratinjau" style="display: none"
                                         class="h-20 w-20 rounded-full border-4 border-card object-cover sm:h-24 sm:w-24">
 
@@ -71,7 +63,7 @@
                     </div>
 
                     {{-- ============ DATA DIRI ============ --}}
-                    <div class="mt-4 rounded-[24px] border border-border bg-card p-5 shadow-sm sm:p-8">
+                    <div class="mt-4 rounded-lg border border-border bg-card p-5 shadow-sm sm:p-8">
                         <h2 class="text-sm font-semibold text-foreground">Data diri</h2>
 
                         <div class="mt-4 flex flex-col gap-4">
@@ -81,14 +73,14 @@
                         </div>
 
                         <button type="submit"
-                            class="mt-5 flex min-h-12 w-full items-center justify-center rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground shadow-sm hover:bg-primary/90 sm:w-auto">
+                            class="mt-5 flex min-h-12 w-full items-center justify-center rounded-lg bg-primary px-5 text-sm font-semibold text-primary-foreground shadow-sm hover:bg-primary/90 sm:w-auto">
                             Simpan perubahan
                         </button>
                     </div>
                 </form>
 
                 {{-- ============ KATA SANDI ============ --}}
-                <details class="group mt-4 rounded-[24px] border border-border bg-card p-5 shadow-sm sm:p-8" @if ($pwOpen) open @endif>
+                <details class="group mt-4 rounded-lg border border-border bg-card p-5 shadow-sm sm:p-8" @if ($pwOpen) open @endif>
                     <summary class="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3">
                         <span class="flex items-center gap-3">
                             <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-primary/10 text-primary">
@@ -119,7 +111,7 @@
 
                         <div class="flex flex-wrap items-center gap-3">
                             <button type="submit"
-                                class="flex min-h-12 w-full items-center justify-center rounded-full border border-border bg-card px-5 text-sm font-semibold text-foreground hover:bg-muted sm:w-auto">
+                                class="flex min-h-12 w-full items-center justify-center rounded-lg border border-border bg-card px-5 text-sm font-semibold text-foreground hover:bg-muted sm:w-auto">
                                 Perbarui kata sandi
                             </button>
                             @if (session('status') === 'password-updated')
@@ -133,14 +125,14 @@
                 <form method="POST" action="{{ route('logout') }}" class="mt-4">
                     @csrf
                     <button type="submit"
-                        class="flex min-h-12 w-full items-center justify-center gap-2 rounded-full border border-border bg-card px-5 text-sm font-semibold text-foreground shadow-sm hover:bg-muted">
+                        class="flex min-h-12 w-full items-center justify-center gap-2 rounded-lg border border-border bg-card px-5 text-sm font-semibold text-foreground shadow-sm hover:bg-muted">
                         <x-icon.arrow-left-on-rectangle class="h-4 w-4" />
                         Keluar
                     </button>
                 </form>
 
                 {{-- ============ HAPUS AKUN ============ --}}
-                <details class="mt-8 rounded-[24px] border border-destructive/20 bg-card p-5 sm:p-8" @if ($delOpen) open @endif>
+                <details class="mt-8 rounded-lg border border-destructive/20 bg-card p-5 sm:p-8" @if ($delOpen) open @endif>
                     <summary class="flex min-h-11 cursor-pointer items-center text-sm font-semibold text-destructive">Hapus akun</summary>
 
                     <form method="POST" action="{{ route('profile.destroy') }}"
@@ -161,7 +153,7 @@
                         @endif
 
                         <button type="submit"
-                            class="mt-4 flex min-h-12 w-full items-center justify-center rounded-full bg-destructive px-5 text-sm font-semibold text-destructive-foreground hover:opacity-90 sm:w-auto">
+                            class="mt-4 flex min-h-12 w-full items-center justify-center rounded-lg bg-destructive px-5 text-sm font-semibold text-destructive-foreground hover:opacity-90 sm:w-auto">
                             Hapus akun
                         </button>
                     </form>

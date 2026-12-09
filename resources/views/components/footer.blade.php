@@ -18,14 +18,14 @@
 <footer class="border-t border-border bg-card">
     <div class="mx-auto max-w-[1280px] px-6 py-16">
         {{-- CTA --}}
-        <div class="flex flex-col items-center gap-6 rounded-[24px] bg-primary px-8 py-12 text-center">
+        <div class="flex flex-col items-center gap-6 rounded-lg bg-primary px-8 py-12 text-center">
             <h2 class="text-balance text-2xl font-bold tracking-tight text-primary-foreground sm:text-3xl">
                 Siap memastikan tidak ada barang yang tertinggal?
             </h2>
             <p class="max-w-xl text-pretty leading-relaxed text-primary-foreground/80">
                 Mulai gunakan InCase hari ini dan biarkan RFID menjaga kelengkapan tasmu.
             </p>
-           <x-ui.button href="{{ route('register') }}" size="lg" class="rounded-full bg-secondary px-7 font-semibold text-secondary-foreground hover:bg-secondary/90">
+           <x-ui.button href="{{ route('register') }}" size="lg" class="rounded-lg bg-secondary px-7 font-semibold text-secondary-foreground hover:bg-secondary/90">
     Mulai Sekarang
     <x-icon.arrow-right class="h-4 w-4" />
 </x-ui.button>
@@ -35,13 +35,10 @@
         <div class="mt-16 grid gap-10 sm:grid-cols-2 lg:grid-cols-5">
             <div class="lg:col-span-2">
                 <a href="#" class="flex items-center gap-2">
-                    <span class="flex h-9 w-9 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-                        <x-icon.scan-line class="h-5 w-5" />
-                    </span>
-                    <span class="text-lg font-bold text-foreground">InCase</span>
+                    <x-logo />
                 </a>
                 <p class="mt-4 max-w-xs text-sm leading-relaxed text-muted-foreground">
-                    Cek barang bawaan berbasis RFID dan IoT, untuk sekolah, traveling, hiking, dan kegiatan apa pun.
+                    Cek barang bawaan berbasis RFID dan IoT, untuk traveling, hiking, dan perjalanan apa pun.
                 </p>
             </div>
 

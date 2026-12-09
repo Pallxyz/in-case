@@ -41,7 +41,7 @@
     </div>
 
     {{-- Card --}}
-    <div class="mb-5 flex-1 cursor-pointer rounded-[24px] border border-border bg-card p-6 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md" @click="expanded = !expanded">
+    <div class="mb-5 flex-1 cursor-pointer rounded-lg border border-border bg-card p-6 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md" @click="expanded = !expanded">
         <div class="flex flex-wrap items-start justify-between gap-3">
             <div>
                 <div class="flex items-center gap-2">

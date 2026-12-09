@@ -8,7 +8,7 @@
 @endphp
 
 <section class="mx-auto max-w-[1280px] px-6 pb-8">
-    <div class="grid grid-cols-2 gap-4 rounded-[24px] border border-border bg-card p-6 shadow-sm sm:p-8 lg:grid-cols-4">
+    <div class="grid grid-cols-2 gap-4 rounded-lg border border-border bg-card p-6 shadow-sm sm:p-8 lg:grid-cols-4">
         @foreach ($stats as $stat)
             <div class="flex flex-col items-center px-4 py-3 text-center">
                 <span class="text-4xl font-bold tracking-tight text-primary lg:text-5xl">

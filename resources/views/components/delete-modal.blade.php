@@ -13,7 +13,7 @@
         x-transition:leave-start="opacity-100"
         x-transition:leave-end="opacity-0"
         @click="closeDeleteModal()"
-        class="absolute inset-0 bg-slate-900/40 backdrop-blur-sm"
+        class="absolute inset-0 bg-slate-900/50"
     ></div>
 
     <div
@@ -24,7 +24,7 @@
         x-transition:leave="transition ease-in duration-150"
         x-transition:leave-start="opacity-100 scale-100"
         x-transition:leave-end="opacity-0 scale-95"
-        class="relative w-full max-w-sm rounded-[24px] bg-card p-6 text-center shadow-2xl"
+        class="relative w-full max-w-sm rounded-lg bg-card p-6 text-center shadow-2xl"
     >
         <span class="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-destructive/10 text-destructive">
             <x-icon.trash class="h-7 w-7" />
@@ -39,14 +39,14 @@
             <button
                 type="button"
                 @click="closeDeleteModal()"
-                class="flex-1 rounded-full border border-border py-2.5 text-sm font-semibold text-foreground transition-colors hover:bg-muted"
+                class="flex-1 rounded-lg border border-border py-2.5 text-sm font-semibold text-foreground transition-colors hover:bg-muted"
             >
                 Batal
             </button>
             <button
                 type="button"
                 @click="confirmDelete()"
-                class="flex-1 rounded-full bg-destructive py-2.5 text-sm font-semibold text-white transition-colors hover:bg-destructive/90"
+                class="flex-1 rounded-lg bg-destructive py-2.5 text-sm font-semibold text-white transition-colors hover:bg-destructive/90"
             >
                 Ya, Hapus
             </button>

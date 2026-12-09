@@ -50,7 +50,7 @@
                     </div>
 
                     <button type="button" @click="openAdd()"
-                        class="inline-flex items-center justify-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground shadow-sm transition-colors hover:bg-primary/90">
+                        class="inline-flex items-center justify-center gap-2 rounded-lg bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground shadow-sm transition-colors hover:bg-primary/90">
                         <x-icon.plus class="h-4 w-4" />
                         Tambah Barang
                     </button>
@@ -58,8 +58,8 @@
 
                 {{-- ============ STATISTIK ============ --}}
                 <div class="mt-5 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-                    <x-stat-card icon="cube" label="Total Barang" :value="$totalItems" tone="primary" />
-                    <x-stat-card icon="check-circle" label="Barang Aktif" :value="$activeItems" tone="success" />
+                    <x-stat-card icon="package" label="Total Barang" :value="$totalItems" tone="primary" />
+                    <x-stat-card icon="circle-check-big" label="Barang Aktif" :value="$activeItems" tone="success" />
                     <x-stat-card icon="shield-check" label="Barang Berharga" :value="$valuableItems" tone="warning" />
                     <x-stat-card icon="tag" label="RFID Terpasang" :value="$rfidRegistered" tone="accent" />
                 </div>
@@ -76,46 +76,74 @@
                         <p class="text-sm text-muted-foreground">Belum ada barang. Klik "Tambah Barang" untuk mulai.</p>
                     </div>
                 @else
-                    <div class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                        @foreach ($items as $item)
-                            <div x-show="matches(@js(mb_strtolower($item->name)), @js(mb_strtolower($item->rfid_uid ?? '')))"
-                                class="rounded-2xl border border-border bg-card p-5 shadow-sm {{ $item->status === 'archived' ? 'opacity-60' : '' }}">
-                                <div class="flex items-start justify-between gap-2">
-                                    <div class="min-w-0">
-                                        <p class="truncate text-base font-semibold text-foreground">{{ $item->name }}</p>
-                                        <p class="mt-1 text-xs text-muted-foreground">Jumlah: {{ $item->quantity }}</p>
+                    <div class="mt-6 overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
+                        {{-- Kepala tabel (hanya layar lebar) --}}
+                        <div class="hidden grid-cols-[minmax(0,1fr)_230px_80px_120px] gap-4 border-b border-border bg-muted/60 px-5 py-3 text-xs font-semibold uppercase tracking-wide text-muted-foreground md:grid">
+                            <span>Barang</span>
+                            <span>Stiker RFID</span>
+                            <span>Jumlah</span>
+                            <span class="text-right">Aksi</span>
+                        </div>
+
+                        <ul class="divide-y divide-border">
+                            @foreach ($items as $item)
+                                <li x-show="matches(@js(mb_strtolower($item->name)), @js(mb_strtolower($item->rfid_uid ?? '')))"
+                                    class="grid gap-x-4 gap-y-2 px-4 py-3.5 transition-colors hover:bg-muted/40 md:grid-cols-[minmax(0,1fr)_230px_80px_120px] md:items-center md:px-5 {{ $item->status === 'archived' ? 'opacity-60' : '' }}">
+
+                                    {{-- Nama + label --}}
+                                    <div class="flex min-w-0 items-center gap-3">
+                                        <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl {{ $item->is_valuable ? 'bg-warning/10 text-warning' : 'bg-primary/10 text-primary' }}">
+                                            <x-item-icon :name="$item->name" class="h-5 w-5" />
+                                        </span>
+                                        <div class="min-w-0">
+                                            <p class="truncate text-sm font-semibold text-foreground">{{ $item->name }}</p>
+                                            <div class="mt-0.5 flex flex-wrap items-center gap-1.5">
+                                                @if ($item->is_valuable)
+                                                    <span class="rounded-full bg-warning/10 px-2 py-0.5 text-[10px] font-semibold text-warning">Berharga</span>
+                                                @endif
+                                                @if ($item->status === 'archived')
+                                                    <span class="rounded-full bg-muted px-2 py-0.5 text-[10px] font-semibold text-muted-foreground">Diarsipkan</span>
+                                                @endif
+                                                @if ($item->description)
+                                                    <span class="max-w-[16rem] truncate text-xs text-muted-foreground">{{ $item->description }}</span>
+                                                @endif
+                                            </div>
+                                        </div>
                                     </div>
-                                    <div class="flex shrink-0 flex-col items-end gap-1">
-                                        @if ($item->is_valuable)
-                                            <span class="rounded-full bg-warning/10 px-2 py-0.5 text-[10px] font-semibold text-warning">Berharga</span>
-                                        @endif
-                                        @if ($item->status === 'archived')
-                                            <span class="rounded-full bg-muted px-2 py-0.5 text-[10px] font-semibold text-muted-foreground">Diarsipkan</span>
+
+                                    {{-- UID --}}
+                                    <div class="min-w-0 pl-[3.25rem] md:pl-0">
+                                        @if ($item->rfid_uid)
+                                            <span class="inline-flex max-w-full items-center truncate rounded-lg bg-muted px-2.5 py-1 font-mono text-xs text-foreground">{{ $item->rfid_uid }}</span>
+                                        @else
+                                            <span class="inline-flex items-center rounded-lg bg-warning/10 px-2.5 py-1 text-xs font-medium text-warning">Belum ada stiker</span>
                                         @endif
                                     </div>
-                                </div>
 
-                                <p class="mt-3 font-mono text-xs {{ $item->rfid_uid ? 'text-foreground' : 'text-warning' }}">
-                                    {{ $item->rfid_uid ?: 'Belum ada stiker RFID' }}
-                                </p>
+                                    {{-- Jumlah --}}
+                                    <div class="hidden text-sm font-medium text-foreground md:block">{{ $item->quantity }}</div>
 
-                                @if ($item->description)
-                                    <p class="mt-2 line-clamp-2 text-xs text-muted-foreground">{{ $item->description }}</p>
-                                @endif
-
-                                <div class="mt-4 flex items-center gap-4">
-                                    <button type="button" @click="openEdit({{ $item->id }})"
-                                        class="text-xs font-semibold text-primary hover:underline">Ubah</button>
-
-                                    <form method="POST" action="{{ route('items.destroy', $item->id) }}"
-                                        onsubmit="return confirm('Hapus {{ e($item->name) }}? Barang ini juga hilang dari daftar kegiatan.')">
-                                        @csrf
-                                        @method('DELETE')
-                                        <button type="submit" class="text-xs font-semibold text-destructive hover:underline">Hapus</button>
-                                    </form>
-                                </div>
-                            </div>
-                        @endforeach
+                                    {{-- Aksi --}}
+                                    <div class="flex items-center gap-2 pl-[3.25rem] md:justify-end md:pl-0">
+                                        <span class="text-xs text-muted-foreground md:hidden">Jumlah {{ $item->quantity }}</span>
+                                        <span class="flex-1 md:hidden"></span>
+                                        <button type="button" @click="openEdit({{ $item->id }})"
+                                            class="inline-flex min-h-10 items-center rounded-lg border border-border px-4 text-xs font-semibold text-foreground hover:bg-muted">
+                                            Ubah
+                                        </button>
+                                        <form method="POST" action="{{ route('items.destroy', $item->id) }}"
+                                            onsubmit="return confirm('Hapus {{ e($item->name) }}? Barang ini juga hilang dari daftar kegiatan.')">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit"
+                                                class="inline-flex min-h-10 items-center rounded-lg px-3 text-xs font-semibold text-destructive hover:bg-destructive/10">
+                                                Hapus
+                                            </button>
+                                        </form>
+                                    </div>
+                                </li>
+                            @endforeach
+                        </ul>
                     </div>
                 @endif
             </div>
@@ -124,9 +152,9 @@
         {{-- ============ MODAL TAMBAH / UBAH ============ --}}
         <div x-show="open" x-cloak style="display: none" class="fixed inset-0 z-50 flex items-center justify-center p-4"
             @keydown.escape.window="close()">
-            <div @click="close()" class="absolute inset-0 bg-slate-900/40 backdrop-blur-sm"></div>
+            <div @click="close()" class="absolute inset-0 bg-slate-900/50"></div>
 
-            <div class="relative max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-[24px] border border-border bg-card p-6 shadow-2xl">
+            <div class="relative max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-lg border border-border bg-card p-6 shadow-2xl">
                 <div class="flex items-center justify-between">
                     <h2 class="text-lg font-bold text-foreground" x-text="mode === 'edit' ? 'Ubah Barang' : 'Tambah Barang'"></h2>
                     <button type="button" @click="close()"
@@ -207,11 +235,11 @@
 
                     <div class="flex justify-end gap-2">
                         <button type="button" @click="close()"
-                            class="rounded-full border border-border bg-card px-5 py-2.5 text-sm font-semibold text-foreground hover:bg-muted">
+                            class="rounded-lg border border-border bg-card px-5 py-2.5 text-sm font-semibold text-foreground hover:bg-muted">
                             Batal
                         </button>
                         <button type="submit"
-                            class="rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground hover:bg-primary/90">
+                            class="rounded-lg bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground hover:bg-primary/90">
                             Simpan
                         </button>
                     </div>

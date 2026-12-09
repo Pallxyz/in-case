@@ -1,5 +1,6 @@
-@props(['class' => 'h-5 w-5', 'strokeWidth' => 2])
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="{{ $strokeWidth }}" stroke-linecap="round" stroke-linejoin="round" {{ $attributes->merge(['class' => $class]) }}>
+@props(['class' => 'h-5 w-5'])
+{{-- Ikon Lucide (lisensi ISC, https://lucide.dev) --}}
+<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.75" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" {{ $attributes->merge(['class' => $class]) }}>
   <path d="M4 10a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z" />
   <path d="M8 10h8" />
   <path d="M8 18h8" />

@@ -23,13 +23,21 @@
                         </a>
                         <div class="mt-1 flex flex-wrap items-center gap-3">
                             <h1 class="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">{{ $activity->name }}</h1>
-                            @if ($activity->is_active)
+                            @if ($activity->isCurrent())
                                 <span class="rounded-full bg-primary/10 px-2.5 py-1 text-xs font-semibold text-primary">Aktif</span>
+                            @elseif ($activity->isFinished())
+                                <span class="rounded-full bg-muted px-2.5 py-1 text-xs font-semibold text-muted-foreground">Selesai</span>
                             @endif
                         </div>
                         <p class="mt-1.5 text-sm text-muted-foreground">
                             Perjalanan {{ $activity->trip_date->locale('id')->translatedFormat('l, j F Y') }}
                         </p>
+                        @if ($activity->weekdayLabel())
+                            <p class="mt-2 inline-flex items-center gap-1.5 rounded-full bg-secondary/25 px-3 py-1 text-xs font-semibold text-foreground">
+                                <x-icon.calendar-days class="h-3.5 w-3.5" />
+                                {{ $activity->weekdayLabel() }}, aktif otomatis
+                            </p>
+                        @endif
                     </div>
 
                     <div class="flex flex-wrap items-center gap-2">
@@ -37,29 +45,55 @@
                             <form method="POST" action="{{ route('activities.activate', $activity) }}">
                                 @csrf
                                 <button type="submit"
-                                    class="inline-flex min-h-11 items-center rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground hover:opacity-90">
+                                    class="inline-flex min-h-11 items-center rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground hover:opacity-90">
                                     Jadikan aktif
                                 </button>
                             </form>
                         @endunless
 
-                        <form method="POST" action="{{ route('activities.restart', $activity) }}"
-                            onsubmit="return confirm('Mulai perjalanan baru? Hasil scan perjalanan sebelumnya tidak dihitung lagi, tapi daftar barang tetap sama.')">
-                            @csrf
-                            <button type="submit"
-                                class="inline-flex min-h-11 items-center rounded-full border border-border bg-card px-4 py-2 text-sm font-semibold text-foreground hover:bg-muted">
-                                Mulai baru
-                            </button>
-                        </form>
                     </div>
                 </div>
 
-                @unless ($activity->is_active)
+                {{-- ============ ULANGI KEGIATAN ============ --}}
+                <details id="ulangi" class="mt-5 rounded-2xl border border-border bg-card px-4 py-1 shadow-sm" @if ($errors->has('trip_date') || $activity->isFinished()) open @endif>
+                    <summary class="flex min-h-11 cursor-pointer items-center justify-between gap-3 text-sm font-semibold text-foreground">
+                        <span>Ulangi kegiatan ini</span>
+                        <span class="text-xs font-medium text-muted-foreground">tanggal baru, barang sama</span>
+                    </summary>
+
+                    <form method="POST" action="{{ route('activities.restart', $activity) }}" class="pb-3 pt-1">
+                        @csrf
+                        <p class="text-xs text-muted-foreground">
+                            Daftar barang tetap sama. Scan dimulai dari nol untuk tanggal yang kamu pilih, dan riwayat lama tetap tersimpan.
+                        </p>
+                        <div class="mt-3 flex flex-col gap-3 sm:flex-row sm:items-end">
+                            <div class="sm:w-56">
+                                <label for="restart-date" class="mb-1.5 block text-sm font-medium text-foreground">Tanggal perjalanan baru</label>
+                                <input type="date" id="restart-date" name="trip_date" min="{{ today()->toDateString() }}" value="{{ old('trip_date', today()->toDateString()) }}"
+                                    class="block w-full rounded-xl border border-border bg-background px-3.5 py-3 text-sm text-foreground focus:border-primary focus:outline-none focus:ring-4 focus:ring-primary/10">
+                                @error('trip_date')
+                                    <p class="mt-1.5 text-xs font-medium text-destructive">{{ $message }}</p>
+                                @enderror
+                            </div>
+                            <button type="submit"
+                                class="flex min-h-12 items-center justify-center rounded-lg bg-primary px-5 text-sm font-semibold text-primary-foreground hover:opacity-90">
+                                Ulangi kegiatan
+                            </button>
+                        </div>
+                    </form>
+                </details>
+
+                @if ($activity->isFinished())
+                    <div class="mt-6 flex items-center gap-3 rounded-2xl border border-warning/30 bg-warning/5 px-4 py-3 text-sm text-foreground">
+                        <x-icon.exclamation-triangle class="h-4 w-4 shrink-0 text-warning" />
+                        Kegiatan ini sudah selesai. Pilih tanggal baru di "Ulangi kegiatan ini" supaya aktif lagi.
+                    </div>
+                @elseif (! $activity->is_active)
                     <div class="mt-6 flex items-center gap-3 rounded-2xl border border-warning/30 bg-warning/5 px-4 py-3 text-sm text-foreground">
                         <x-icon.exclamation-triangle class="h-4 w-4 shrink-0 text-warning" />
                         Kegiatan ini belum aktif, jadi scan dari box belum dicatat ke sini. Klik "Jadikan aktif" dulu.
                     </div>
-                @endunless
+                @endif
 
                 {{-- ============ RINGKASAN ============ --}}
                 <div class="mt-5 grid grid-cols-3 gap-2 sm:gap-4">
@@ -69,7 +103,7 @@
                 </div>
 
                 {{-- ============ CHECKLIST BERANGKAT ============ --}}
-                <div class="mt-6 rounded-[24px] border border-border bg-card p-4 sm:p-6 shadow-sm">
+                <div class="mt-6 rounded-lg border border-border bg-card p-4 sm:p-6 shadow-sm">
                     <div class="flex items-center justify-between gap-3">
                         <h2 class="text-sm font-semibold text-foreground">Daftar bawaan</h2>
                         @if ($totalItems > 0)
@@ -135,7 +169,7 @@
                 @include('activities._return-check')
 
                 {{-- ============ UBAH KEGIATAN ============ --}}
-                <details class="mt-6 rounded-[24px] border border-border bg-card p-4 sm:p-6 shadow-sm" @if ($errors->any()) open @endif>
+                <details class="mt-6 rounded-lg border border-border bg-card p-4 sm:p-6 shadow-sm" @if ($errors->any()) open @endif>
                     <summary class="cursor-pointer text-sm font-semibold text-foreground">Ubah kegiatan</summary>
 
                     <form method="POST" action="{{ route('activities.update', $activity) }}" class="mt-4 flex flex-col gap-4">
@@ -154,10 +188,12 @@
 
                             <div>
                                 <label for="edit-date" class="mb-1.5 block text-sm font-medium text-foreground">Tanggal</label>
-                                <input type="date" id="edit-date" name="trip_date" value="{{ old('trip_date', $activity->trip_date->toDateString()) }}"
+                                <input type="date" id="edit-date" name="trip_date" min="{{ $activity->trip_date->lt(today()) ? $activity->trip_date->toDateString() : today()->toDateString() }}" value="{{ old('trip_date', $activity->trip_date->toDateString()) }}"
                                     class="block w-full rounded-xl border border-border bg-background px-3.5 py-2.5 text-sm text-foreground focus:border-primary focus:outline-none focus:ring-4 focus:ring-primary/10">
                             </div>
                         </div>
+
+                        <x-weekday-picker :selected="old('weekdays', $activity->weekdays ?? [])" id-prefix="edit-wd" />
 
                         <div>
                             <p class="mb-2 text-sm font-medium text-foreground">Barang yang harus dibawa</p>
@@ -181,7 +217,7 @@
 
                         <div class="flex flex-wrap items-center gap-3">
                             <button type="submit"
-                                class="rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground hover:bg-primary/90">
+                                class="rounded-lg bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground hover:bg-primary/90">
                                 Simpan
                             </button>
                         </div>

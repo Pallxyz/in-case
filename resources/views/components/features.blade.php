@@ -13,7 +13,7 @@
         [
             'icon' => 'calendar-days',
             'title' => 'Daftar Bawaan Fleksibel',
-            'description' => 'Buat daftar bawaan untuk tiap kegiatan, seperti sekolah, traveling, atau hiking, lalu pakai ulang kapan saja.',
+            'description' => 'Buat daftar bawaan untuk tiap perjalanan, seperti traveling, hiking, atau camping, lalu pakai ulang kapan saja.',
         ],
         [
             'icon' => 'history',
@@ -37,7 +37,7 @@
 
     <div class="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
         @foreach ($features as $feature)
-            <div class="group rounded-[20px] border border-border bg-card p-6 shadow-sm transition-all duration-[250ms] hover:-translate-y-1 hover:shadow-lg">
+            <div class="group rounded-lg border border-border bg-card p-6 shadow-sm transition-all duration-[250ms] hover:-translate-y-1 hover:shadow-lg">
                 <span class="flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/10 text-primary transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
                     <x-dynamic-component :component="'icon.' . $feature['icon']" class="h-6 w-6" :stroke-width="1.75" />
                 </span>

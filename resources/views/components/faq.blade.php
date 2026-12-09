@@ -14,7 +14,7 @@
         ],
         [
             'question' => 'Untuk kegiatan apa saja InCase bisa dipakai?',
-            'answer' => 'Untuk kegiatan apa pun: sekolah, kuliah, kerja, traveling, hiking, atau pindahan. Buat satu daftar bawaan per kegiatan, lalu pakai ulang setiap kali berangkat.',
+            'answer' => 'Untuk semua orang yang bepergian: traveling, liburan, hiking, camping, atau perjalanan lain. Buat satu daftar bawaan per kegiatan, lalu pakai ulang setiap kali berangkat.',
         ],
         [
             'question' => 'Apakah saya butuh aplikasi khusus?',
@@ -33,7 +33,7 @@
 
     <div class="mt-12 flex flex-col gap-3" x-data="{ open: 0 }">
         @foreach ($faqs as $index => $faq)
-            <div class="overflow-hidden rounded-[20px] border border-border bg-card shadow-sm">
+            <div class="overflow-hidden rounded-lg border border-border bg-card shadow-sm">
                 <button
                     type="button"
                     @click="open = (open === {{ $index }} ? null : {{ $index }})"

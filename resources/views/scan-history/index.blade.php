@@ -221,7 +221,7 @@
                     <div class="flex items-center gap-3">
                         <a
                             href="{{ route('scan-history.export') }}"
-                            class="inline-flex items-center justify-center gap-2 rounded-full border border-border bg-card px-4 py-2.5 text-sm font-semibold text-foreground transition-colors hover:bg-muted"
+                            class="inline-flex items-center justify-center gap-2 rounded-lg border border-border bg-card px-4 py-2.5 text-sm font-semibold text-foreground transition-colors hover:bg-muted"
                         >
                             <x-icon.arrow-down-tray class="h-4 w-4" />
                             Ekspor
@@ -242,7 +242,7 @@
                     >
                         <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary"
                               :class="mode === 'packing' ? '!bg-white/20 !text-primary-foreground' : ''">
-                            <x-icon.backpack class="h-5 w-5" />
+                            <x-icon.luggage class="h-5 w-5" />
                         </span>
                         <span class="min-w-0">
                             <span class="block text-sm font-bold">Scan Berangkat</span>
@@ -295,7 +295,7 @@
                         </p>
                     </div>
                     <button type="button" @click="cancelMode()"
-                        class="shrink-0 rounded-full border border-border bg-card px-3.5 py-1.5 text-xs font-semibold text-foreground transition-colors hover:bg-muted">
+                        class="shrink-0 rounded-lg border border-border bg-card px-3.5 py-1.5 text-xs font-semibold text-foreground transition-colors hover:bg-muted">
                         Batal
                     </button>
                 </div>
@@ -375,7 +375,7 @@
                 {{-- Empty state --}}
                 <div class="mt-8" @if($scans->isNotEmpty()) x-show="visibleCount() === 0" x-cloak @endif>
                     <x-empty-state
-                        icon="viewfinder-circle"
+                        icon="nfc"
                         title="Belum ada riwayat pindai"
                         description="Kamu belum pernah memindai barang dengan RFID. Mulai pemindaian pertamamu sekarang."
                         button-label="Mulai Pindai Pertama"

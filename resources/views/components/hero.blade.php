@@ -26,16 +26,16 @@
 
             <p class="mt-6 max-w-xl text-pretty text-lg leading-relaxed text-muted-foreground">
                 InCase membantu kamu memastikan semua barang bawaan lengkap sebelum berangkat dan
-                tidak ada yang tertinggal saat pulang, untuk sekolah, traveling, hiking, dan lainnya.
+                tidak ada yang tertinggal saat pulang. Cukup dua langkah: cek sebelum berangkat, cek sebelum pulang.
             </p>
 
             <div class="mt-8 flex items-center gap-4">
-                <x-ui.button href="{{ route('register') }}" size="lg" class="rounded-full px-8 text-base font-semibold shadow-lg shadow-primary/25">
+                <x-ui.button href="{{ route('register') }}" size="lg" class="rounded-lg px-8 text-base font-semibold shadow-lg shadow-primary/25">
                     Mulai Sekarang
                     <x-icon.arrow-right class="h-4 w-4" />
                 </x-ui.button>
                 <span class="text-sm text-muted-foreground">
-                    Untuk sekolah, traveling, hiking, dan lainnya
+                    Untuk traveling, hiking, dan perjalanan apa pun
                 </span>
             </div>
 
@@ -53,7 +53,7 @@
 
         {{-- Hero illustration: Scanner Box + Backpack card --}}
         <div class="relative">
-            <div class="relative rounded-[24px] border border-border bg-card p-6 shadow-[0_24px_60px_-20px_rgba(16,110,190,0.25)]">
+            <div class="relative rounded-lg border border-border bg-card p-6 shadow-[0_24px_60px_-20px_rgba(16,110,190,0.25)]">
                 <div class="flex items-center justify-between">
                     <div class="flex items-center gap-2 text-sm font-semibold text-foreground">
                         <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10 text-primary">
@@ -68,7 +68,7 @@
                 </div>
 
                 {{-- Scanner surface --}}
-                <div class="relative mt-5 overflow-hidden rounded-[20px] bg-muted p-8">
+                <div class="relative mt-5 overflow-hidden rounded-lg bg-muted p-8">
                     <div class="pointer-events-none absolute inset-0 flex items-center justify-center">
                         <div class="animate-scan-glow h-48 w-48 rounded-full bg-primary/25 blur-2xl"></div>
                     </div>
@@ -79,7 +79,7 @@
                     </div>
 
                     <div class="relative flex items-center justify-center">
-                        <div class="relative flex h-40 w-40 items-center justify-center rounded-[20px] bg-primary/10">
+                        <div class="relative flex h-40 w-40 items-center justify-center rounded-lg bg-primary/10">
                             <span class="animate-scan-ping absolute h-24 w-24 rounded-full border border-primary/40"></span>
                             <x-icon.backpack class="relative h-20 w-20 text-primary" :stroke-width="1.5" />
                             <span class="absolute -right-2 -top-2 flex h-9 w-9 items-center justify-center rounded-full border-4 border-card bg-secondary text-secondary-foreground shadow-sm">

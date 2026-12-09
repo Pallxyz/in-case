@@ -6,6 +6,7 @@ use App\Models\Activity;
 use App\Services\PackingChecklistService;
 use App\Services\ReturnCheckService;
 use App\Services\ScanModeService;
+use App\Services\WeeklyScheduleService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -18,12 +19,14 @@ class ActivityController extends Controller
         private PackingChecklistService $checklist,
         private ReturnCheckService $returns,
         private ScanModeService $modes,
+        private WeeklyScheduleService $schedule,
     ) {}
 
     /** Daftar kegiatan milik pengguna + form buat kegiatan baru. */
     public function index(): View
     {
         $user = Auth::user();
+        $this->schedule->syncFor($user);
 
         $activities = Activity::where('user_id', $user->id)
             ->withCount('items')
@@ -44,6 +47,7 @@ class ActivityController extends Controller
             'user_id' => Auth::id(),
             'name' => trim($data['name']),
             'trip_date' => $data['trip_date'] ?? today()->toDateString(),
+            'weekdays' => $this->weekdays($data),
         ]);
 
         $activity->items()->sync($this->ownedItemIds($data['item_ids'] ?? []));
@@ -52,6 +56,8 @@ class ActivityController extends Controller
         if (! Auth::user()->activeActivity) {
             $activity->activate();
         }
+
+        $this->schedule->forget(Auth::user());
 
         return redirect()
             ->route('activities.show', $activity)
@@ -104,14 +110,16 @@ class ActivityController extends Controller
     {
         abort_if($activity->user_id !== Auth::id(), 403);
 
-        $data = $this->validated($request);
+        $data = $this->validated($request, $activity);
 
         $activity->update([
             'name' => trim($data['name']),
             'trip_date' => $data['trip_date'] ?? $activity->trip_date,
+            'weekdays' => $this->weekdays($data),
         ]);
 
         $activity->items()->sync($this->ownedItemIds($data['item_ids'] ?? []));
+        $this->schedule->forget(Auth::user());
 
         return redirect()
             ->route('activities.show', $activity)
@@ -142,29 +150,54 @@ class ActivityController extends Controller
             ->with('success', "\"{$activity->name}\" sekarang aktif.");
     }
 
-    /** Mulai perjalanan baru dengan daftar yang sama (scan lama tidak dihitung lagi). */
-    public function restart(Activity $activity): RedirectResponse
+    /** Ulangi kegiatan dengan daftar yang sama di tanggal baru (scan lama tidak dihitung lagi). */
+    public function restart(Request $request, Activity $activity): RedirectResponse
     {
         abort_if($activity->user_id !== Auth::id(), 403);
 
-        $activity->restart();
+        $data = $request->validate(['trip_date' => ['nullable', 'date', 'after_or_equal:today']], [
+            'trip_date.date' => 'Tanggalnya tidak valid.',
+            'trip_date.after_or_equal' => 'Tanggal tidak boleh hari yang sudah lewat.',
+        ]);
+
+        $activity->activate();
+        $activity->restart($data['trip_date'] ?? null);
         $this->modes->clear(Auth::user());
+
+        $when = $activity->fresh()->trip_date->locale('id')->translatedFormat('j F Y');
 
         return redirect()
             ->route('activities.show', $activity)
-            ->with('success', 'Perjalanan baru dimulai. Scan berangkat dari awal.');
+            ->with('success', "Kegiatan diulang untuk {$when}. Scan berangkat mulai dari awal.");
     }
 
-    private function validated(Request $request): array
+    private function validated(Request $request, ?Activity $activity = null): array
     {
+        // Tanggal tidak boleh di masa lalu, kecuali tanggal lama kegiatan yang memang tidak diubah.
+        $dateRules = ['nullable', 'date'];
+        if (! $activity || $request->input('trip_date') !== $activity->trip_date->toDateString()) {
+            $dateRules[] = 'after_or_equal:today';
+        }
+
         return $request->validate([
             'name' => ['required', 'string', 'max:255'],
-            'trip_date' => ['nullable', 'date'],
+            'trip_date' => $dateRules,
+            'weekdays' => ['nullable', 'array'],
+            'weekdays.*' => ['integer', 'between:1,7'],
             'item_ids' => ['nullable', 'array'],
             'item_ids.*' => ['integer', Rule::exists('items', 'id')->where('user_id', Auth::id())],
         ], [
             'name.required' => 'Nama kegiatan wajib diisi.',
+            'trip_date.after_or_equal' => 'Tanggal tidak boleh hari yang sudah lewat.',
         ]);
+    }
+
+    /** Hari berulang: unik, urut, atau null kalau tidak ada yang dipilih. */
+    private function weekdays(array $data): ?array
+    {
+        $days = collect($data['weekdays'] ?? [])->map(fn ($d) => (int) $d)->unique()->sort()->values()->all();
+
+        return $days ?: null;
     }
 
     /** Hanya id barang milik pengguna yang dipakai (dicek ulang demi keamanan). */

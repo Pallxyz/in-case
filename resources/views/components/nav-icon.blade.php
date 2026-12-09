@@ -25,4 +25,28 @@
     @case('bell')
         <x-icon.bell {{ $attributes }} />
         @break
+    @case('map-pinned')
+        <x-icon.map-pinned {{ $attributes }} />
+        @break
+    @case('backpack')
+        <x-icon.backpack {{ $attributes }} />
+        @break
+    @case('scan-line')
+        <x-icon.scan-line {{ $attributes }} />
+        @break
+    @case('user-round')
+        <x-icon.user-round {{ $attributes }} />
+        @break
+    @case('calendar-check')
+        <x-icon.calendar-check {{ $attributes }} />
+        @break
+    @case('package')
+        <x-icon.package {{ $attributes }} />
+        @break
+    @case('upc-scan')
+        <x-icon.upc-scan {{ $attributes }} />
+        @break
+    @case('circle-user-round')
+        <x-icon.circle-user-round {{ $attributes }} />
+        @break
 @endswitch

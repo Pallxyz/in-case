@@ -19,7 +19,7 @@
                 <div>
                     <h1 class="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">Kegiatan</h1>
                     <p class="mt-1.5 text-sm text-muted-foreground">
-                        Buat daftar bawaan untuk sekolah, traveling, hiking, atau kegiatan apa pun,
+                        Buat daftar bawaan untuk traveling, hiking, camping, atau perjalanan apa pun,
                         lalu scan barangmu sebelum berangkat dan sebelum pulang.
                     </p>
                 </div>
@@ -27,7 +27,7 @@
                 <div class="flex flex-col">
                 <div class="order-2">
                 {{-- ============ BUAT KEGIATAN ============ --}}
-                <details class="mt-6 rounded-[24px] border border-border bg-card p-4 shadow-sm sm:p-6" @if ($activities->isEmpty() || $errors->any()) open @endif>
+                <details class="mt-6 rounded-lg border border-border bg-card p-4 shadow-sm sm:p-6" @if ($activities->isEmpty() || $errors->any()) open @endif>
                     <summary class="flex min-h-11 cursor-pointer items-center text-sm font-semibold text-foreground">+ Buat kegiatan baru</summary>
 
                     @if ($items->isEmpty())
@@ -53,13 +53,15 @@
 
                                 <div>
                                     <label for="trip_date" class="mb-1.5 block text-sm font-medium text-foreground">Tanggal</label>
-                                    <input type="date" id="trip_date" name="trip_date" value="{{ old('trip_date', today()->toDateString()) }}"
+                                    <input type="date" id="trip_date" name="trip_date" min="{{ today()->toDateString() }}" value="{{ old('trip_date', today()->toDateString()) }}"
                                         class="block w-full rounded-xl border border-border bg-background px-3.5 py-2.5 text-sm text-foreground focus:border-primary focus:outline-none focus:ring-4 focus:ring-primary/10">
                                     @error('trip_date')
                                         <p class="mt-1.5 text-xs font-medium text-destructive">{{ $message }}</p>
                                     @enderror
                                 </div>
                             </div>
+
+                            <x-weekday-picker :selected="old('weekdays', [])" id-prefix="new-wd" />
 
                             <div>
                                 <p class="mb-2 text-sm font-medium text-foreground">Barang yang harus dibawa</p>
@@ -80,7 +82,7 @@
 
                             <div>
                                 <button type="submit"
-                                    class="inline-flex items-center justify-center gap-2 rounded-full bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground shadow-sm transition-colors hover:bg-primary/90">
+                                    class="inline-flex items-center justify-center gap-2 rounded-lg bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground shadow-sm transition-colors hover:bg-primary/90">
                                     <x-icon.plus class="h-4 w-4" />
                                     Buat Kegiatan
                                 </button>
@@ -102,7 +104,7 @@
                     @else
                         <div class="mt-3 grid gap-4 sm:grid-cols-2">
                             @foreach ($activities as $activity)
-                                <div class="rounded-2xl border {{ $activity->is_active ? 'border-primary/40 bg-primary/5' : 'border-border bg-card' }} p-5 shadow-sm">
+                                <div class="rounded-2xl border {{ $activity->isCurrent() ? 'border-primary/40 bg-primary/5' : 'border-border bg-card' }} p-5 shadow-sm">
                                     <div class="flex items-start justify-between gap-3">
                                         <div class="min-w-0">
                                             <a href="{{ route('activities.show', $activity) }}"
@@ -113,27 +115,40 @@
                                                 {{ $activity->trip_date->locale('id')->translatedFormat('j F Y') }}
                                                 · {{ $activity->items_count }} barang
                                             </p>
+                                            @if ($activity->weekdayLabel())
+                                                <p class="mt-1.5 inline-flex items-center gap-1 rounded-full bg-secondary/25 px-2.5 py-0.5 text-[11px] font-semibold text-foreground">
+                                                    <x-icon.calendar-days class="h-3 w-3" />
+                                                    {{ $activity->weekdayLabel() }}
+                                                </p>
+                                            @endif
                                         </div>
-                                        @if ($activity->is_active)
+                                        @if ($activity->isCurrent())
                                             <span class="shrink-0 rounded-full bg-primary/10 px-2.5 py-1 text-xs font-semibold text-primary">Aktif</span>
+                                        @elseif ($activity->isFinished())
+                                            <span class="shrink-0 rounded-full bg-muted px-2.5 py-1 text-xs font-semibold text-muted-foreground">Selesai</span>
                                         @endif
                                     </div>
 
                                     <div class="mt-4 flex flex-wrap items-center gap-2">
                                         <a href="{{ route('activities.show', $activity) }}"
-                                            class="inline-flex min-h-11 items-center rounded-full border border-border bg-card px-4 py-2 text-xs font-semibold text-foreground hover:bg-muted">
+                                            class="inline-flex min-h-11 items-center rounded-lg border border-border bg-card px-4 py-2 text-xs font-semibold text-foreground hover:bg-muted">
                                             Buka
                                         </a>
 
-                                        @unless ($activity->is_active)
+                                        @if ($activity->isFinished())
+                                            <a href="{{ route('activities.show', $activity) }}#ulangi"
+                                                class="inline-flex min-h-11 items-center rounded-lg bg-primary px-4 py-2 text-xs font-semibold text-primary-foreground hover:opacity-90">
+                                                Ulangi
+                                            </a>
+                                        @elseif (! $activity->is_active)
                                             <form method="POST" action="{{ route('activities.activate', $activity) }}">
                                                 @csrf
                                                 <button type="submit"
-                                                    class="inline-flex min-h-11 items-center rounded-full bg-primary px-4 py-2 text-xs font-semibold text-primary-foreground hover:opacity-90">
+                                                    class="inline-flex min-h-11 items-center rounded-lg bg-primary px-4 py-2 text-xs font-semibold text-primary-foreground hover:opacity-90">
                                                     Jadikan aktif
                                                 </button>
                                             </form>
-                                        @endunless
+                                        @endif
                                     </div>
                                 </div>
                             @endforeach
