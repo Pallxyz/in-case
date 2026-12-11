@@ -30,13 +30,6 @@
                 <details class="mt-6 rounded-lg border border-border bg-card p-4 shadow-sm sm:p-6" @if ($activities->isEmpty() || $errors->any()) open @endif>
                     <summary class="flex min-h-11 cursor-pointer items-center text-sm font-semibold text-foreground">+ Buat kegiatan baru</summary>
 
-                    @if ($items->isEmpty())
-                        <p class="mt-3 text-sm text-muted-foreground">
-                            Kamu belum punya barang.
-                            <a href="{{ route('items.index') }}" class="font-semibold text-primary hover:underline">Tambah barang dulu</a>,
-                            lalu kembali ke sini untuk menyusun daftar bawaan.
-                        </p>
-                    @else
                         <form method="POST" action="{{ route('activities.store') }}" class="mt-4 flex flex-col gap-4">
                             @csrf
 
@@ -63,22 +56,7 @@
 
                             <x-weekday-picker :selected="old('weekdays', [])" id-prefix="new-wd" />
 
-                            <div>
-                                <p class="mb-2 text-sm font-medium text-foreground">Barang yang harus dibawa</p>
-                                <div class="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-                                    @foreach ($items as $item)
-                                        <label class="flex cursor-pointer items-center gap-2.5 rounded-xl border border-border bg-background px-3.5 py-2.5 text-sm text-foreground transition-colors hover:bg-muted">
-                                            <input type="checkbox" name="item_ids[]" value="{{ $item->id }}"
-                                                @checked(in_array($item->id, old('item_ids', [])))
-                                                class="h-4 w-4 rounded border-border text-primary focus:ring-2 focus:ring-primary/30">
-                                            <span class="truncate">{{ $item->name }}</span>
-                                        </label>
-                                    @endforeach
-                                </div>
-                                @error('item_ids.*')
-                                    <p class="mt-1.5 text-xs font-medium text-destructive">{{ $message }}</p>
-                                @enderror
-                            </div>
+                            <x-activity-items-picker :items="$items" :selected="[]" />
 
                             <div>
                                 <button type="submit"
@@ -88,7 +66,6 @@
                                 </button>
                             </div>
                         </form>
-                    @endif
                 </details>
 
                 </div>

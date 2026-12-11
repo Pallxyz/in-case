@@ -45,15 +45,16 @@
                     <div>
                         <h1 class="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">Barang</h1>
                         <p class="mt-1.5 text-sm text-muted-foreground">
-                            Daftarkan barangmu dan pasang stiker RFID-nya, lalu masukkan ke daftar bawaan kegiatan.
+                            Semua barang yang sudah terdaftar beserta stiker RFID-nya.
+                            Barang baru ditambahkan lewat form kegiatan.
                         </p>
                     </div>
 
-                    <button type="button" @click="openAdd()"
-                        class="inline-flex items-center justify-center gap-2 rounded-lg bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground shadow-sm transition-colors hover:bg-primary/90">
-                        <x-icon.plus class="h-4 w-4" />
-                        Tambah Barang
-                    </button>
+                    <a href="{{ route('activities.index') }}"
+                        class="inline-flex items-center justify-center gap-2 rounded-lg border border-border bg-card px-5 py-2.5 text-sm font-semibold text-foreground shadow-sm transition-colors hover:bg-muted">
+                        <x-icon.calendar-days class="h-4 w-4" />
+                        Buka Kegiatan
+                    </a>
                 </div>
 
                 {{-- ============ STATISTIK ============ --}}
@@ -73,7 +74,8 @@
                 {{-- ============ DAFTAR ============ --}}
                 @if ($items->isEmpty())
                     <div class="mt-6 rounded-2xl border border-dashed border-border bg-card p-10 text-center">
-                        <p class="text-sm text-muted-foreground">Belum ada barang. Klik "Tambah Barang" untuk mulai.</p>
+                        <p class="text-sm text-muted-foreground">Belum ada barang terdaftar.</p>
+                        <a href="{{ route('activities.index') }}" class="mt-3 inline-flex text-sm font-semibold text-primary hover:underline">Buat kegiatan dan tambahkan barangnya di sana</a>
                     </div>
                 @else
                     <div class="mt-6 overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
@@ -156,7 +158,7 @@
 
             <div class="relative max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-lg border border-border bg-card p-6 shadow-2xl">
                 <div class="flex items-center justify-between">
-                    <h2 class="text-lg font-bold text-foreground" x-text="mode === 'edit' ? 'Ubah Barang' : 'Tambah Barang'"></h2>
+                    <h2 class="text-lg font-bold text-foreground" >Ubah Barang</h2>
                     <button type="button" @click="close()"
                         class="flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground">
                         <x-icon.x-mark class="h-4 w-4" />
@@ -290,13 +292,6 @@
                     matches(name, rfid) {
                         const q = this.search.trim().toLowerCase();
                         return !q || name.includes(q) || rfid.includes(q);
-                    },
-
-                    openAdd() {
-                        this.mode = 'add';
-                        this.form = blank();
-                        this.resetScan();
-                        this.open = true;
                     },
 
                     openEdit(id) {

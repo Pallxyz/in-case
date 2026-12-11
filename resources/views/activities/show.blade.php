@@ -119,7 +119,7 @@
 
                     @if ($list->isEmpty())
                         <p class="mt-4 text-sm text-muted-foreground">
-                            Daftar masih kosong. Pilih barang di bagian "Ubah kegiatan" di bawah.
+                            Daftar masih kosong. Pilih atau tambah barang di bagian "Ubah kegiatan" di bawah.
                         </p>
                     @else
                         <ul class="mt-4 divide-y divide-border">
@@ -144,7 +144,7 @@
                                             @unless ($item->rfid_uid)
                                                 <p class="text-xs text-warning">
                                                     Belum ada stiker RFID.
-                                                    <a href="{{ route('items.index') }}" class="font-semibold underline">Pasang di menu Barang</a>
+                                                    <a href="{{ route('items.index') }}" class="font-semibold underline">Pasang lewat menu Barang</a>
                                                 </p>
                                             @endunless
                                         </div>
@@ -195,25 +195,7 @@
 
                         <x-weekday-picker :selected="old('weekdays', $activity->weekdays ?? [])" id-prefix="edit-wd" />
 
-                        <div>
-                            <p class="mb-2 text-sm font-medium text-foreground">Barang yang harus dibawa</p>
-                            @if ($allItems->isEmpty())
-                                <p class="text-sm text-muted-foreground">
-                                    Belum ada barang aktif. <a href="{{ route('items.index') }}" class="font-semibold text-primary hover:underline">Tambah barang</a>.
-                                </p>
-                            @else
-                                <div class="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-                                    @foreach ($allItems as $item)
-                                        <label class="flex cursor-pointer items-center gap-2.5 rounded-xl border border-border bg-background px-3.5 py-2.5 text-sm text-foreground transition-colors hover:bg-muted">
-                                            <input type="checkbox" name="item_ids[]" value="{{ $item->id }}"
-                                                @checked(in_array($item->id, old('item_ids', $selectedIds->all())))
-                                                class="h-4 w-4 rounded border-border text-primary focus:ring-2 focus:ring-primary/30">
-                                            <span class="truncate">{{ $item->name }}</span>
-                                        </label>
-                                    @endforeach
-                                </div>
-                            @endif
-                        </div>
+                        <x-activity-items-picker :items="$allItems" :selected="$selectedIds->all()" />
 
                         <div class="flex flex-wrap items-center gap-3">
                             <button type="submit"

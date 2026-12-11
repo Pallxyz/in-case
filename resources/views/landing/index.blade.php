@@ -52,7 +52,8 @@
     </style>
 
     {{-- ============ NAVIGASI ============ --}}
-    <header class="sticky top-0 z-40 border-b border-border bg-background">
+    <header class="sticky top-0 z-40 border-b border-border bg-background"
+        x-data="{ menu: false }" @keydown.escape.window="menu = false" @resize.window="if (window.innerWidth >= 768) menu = false">
         <nav class="mx-auto flex h-16 max-w-6xl items-center justify-between px-5 sm:px-8" aria-label="Navigasi utama">
             <a href="{{ route('home') }}" aria-label="InCase, beranda"><x-logo class="text-2xl" /></a>
 
@@ -64,10 +65,38 @@
             </div>
 
             <div class="flex items-center gap-1.5">
-                <a href="{{ route('login') }}" class="inline-flex min-h-11 items-center rounded-lg px-3.5 text-sm font-semibold text-foreground hover:bg-muted max-sm:bg-primary max-sm:px-4 max-sm:text-primary-foreground max-sm:hover:bg-primary/90">Masuk</a>
-                <a href="{{ route('register') }}" class="hidden min-h-11 items-center rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground hover:bg-primary/90 sm:inline-flex">Daftar</a>
+                <a href="{{ route('login') }}" class="hidden min-h-11 items-center rounded-lg px-3.5 text-sm font-semibold text-foreground hover:bg-muted md:inline-flex">Masuk</a>
+                <a href="{{ route('register') }}" class="hidden min-h-11 items-center rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground hover:bg-primary/90 md:inline-flex">Daftar</a>
+
+                {{-- Tombol menu (garis tiga) khusus HP --}}
+                <button type="button" @click="menu = !menu" :aria-expanded="menu" aria-controls="menu-seluler"
+                    :aria-label="menu ? 'Tutup menu' : 'Buka menu'"
+                    class="flex h-11 w-11 items-center justify-center rounded-lg text-foreground hover:bg-muted md:hidden">
+                    <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true">
+                        <path d="M4 7h16" class="origin-center transition-all duration-200" :class="menu ? 'translate-y-[5px] rotate-45' : ''" />
+                        <path d="M4 12h16" class="transition-opacity duration-150" :class="menu ? 'opacity-0' : ''" />
+                        <path d="M4 17h16" class="origin-center transition-all duration-200" :class="menu ? '-translate-y-[5px] -rotate-45' : ''" />
+                    </svg>
+                </button>
             </div>
         </nav>
+
+        {{-- Dropdown HP: turun dari bawah navbar --}}
+        <div id="menu-seluler" x-show="menu" x-cloak style="display: none"
+            x-transition:enter="transition duration-200 ease-out" x-transition:enter-start="-translate-y-2 opacity-0" x-transition:enter-end="translate-y-0 opacity-100"
+            x-transition:leave="transition duration-150 ease-in" x-transition:leave-start="translate-y-0 opacity-100" x-transition:leave-end="-translate-y-2 opacity-0"
+            class="absolute inset-x-0 top-full border-b border-border bg-background shadow-lg md:hidden">
+            <div class="mx-auto flex max-w-6xl flex-col px-5 pb-5 pt-2 sm:px-8">
+                <a href="#cara-kerja" @click="menu = false" class="flex min-h-12 items-center border-b border-border text-base font-medium text-foreground">Cara kerja</a>
+                <a href="#contoh" @click="menu = false" class="flex min-h-12 items-center border-b border-border text-base font-medium text-foreground">Contoh daftar</a>
+                <a href="#fitur" @click="menu = false" class="flex min-h-12 items-center border-b border-border text-base font-medium text-foreground">Fitur</a>
+                <a href="#faq" @click="menu = false" class="flex min-h-12 items-center border-b border-border text-base font-medium text-foreground">FAQ</a>
+                <div class="mt-4 grid grid-cols-2 gap-3">
+                    <a href="{{ route('login') }}" class="flex min-h-12 items-center justify-center rounded-lg border border-border text-sm font-semibold text-foreground hover:bg-muted">Masuk</a>
+                    <a href="{{ route('register') }}" class="flex min-h-12 items-center justify-center rounded-lg bg-primary text-sm font-semibold text-primary-foreground hover:bg-primary/90">Daftar</a>
+                </div>
+            </div>
+        </div>
     </header>
 
     <main>

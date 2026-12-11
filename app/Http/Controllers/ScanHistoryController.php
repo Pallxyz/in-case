@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\ScanLog;
+use App\Services\PackingChecklistService;
 use App\Services\ReturnCheckService;
 use App\Services\ScanModeService;
 use Illuminate\Contracts\View\View;
@@ -19,6 +20,7 @@ class ScanHistoryController extends Controller
     public function __construct(
         private ReturnCheckService $returns,
         private ScanModeService $modes,
+        private PackingChecklistService $checklist,
     ) {}
 
     public function index(): View
@@ -51,6 +53,8 @@ class ScanHistoryController extends Controller
         }
         $scanModeRemaining = $scanMode ? $this->modes->remaining($user) : 0;
 
+        $flow = $this->flowFor($user->activeActivity, $scanMode);
+
         return view('scan-history.index', compact(
             'scans',
             'totalScansToday',
@@ -63,7 +67,39 @@ class ScanHistoryController extends Controller
             'returnOpensAt',
             'scanMode',
             'scanModeRemaining',
+            'flow',
         ));
+    }
+
+    /**
+     * Posisi kegiatan aktif di alur pindai: sudah berapa barang terpindai saat berangkat,
+     * dan (kalau pengecekan pulang sudah dimulai) apa saja yang belum kembali.
+     */
+    private function flowFor($activity, ?string $mode): ?array
+    {
+        if (! $activity) {
+            return null;
+        }
+
+        $list = $this->checklist->listItems($activity);
+        $missing = $this->checklist->missingItems($activity);
+        $packed = $this->returns->packedItems($activity);
+        $returnOpen = $this->returns->isOpen($activity, $mode);
+
+        $unreturned = $returnOpen ? $this->returns->unreturned($activity) : collect();
+        $pending = $returnOpen ? $this->returns->pending($activity) : collect();
+
+        return [
+            'activity' => $activity,
+            'packTotal' => $list->count(),
+            'packDone' => $list->count() - $missing->count(),
+            'packMissing' => $missing->pluck('name')->values(),
+            'packedCount' => $packed->count(),
+            'returnOpen' => $returnOpen,
+            'returnedCount' => $returnOpen ? $packed->count() - $unreturned->count() : 0,
+            'returnPending' => $pending->pluck('name')->values(),
+            'resolvedCount' => $unreturned->count() - $pending->count(),
+        ];
     }
 
     public function latest(Request $request): JsonResponse

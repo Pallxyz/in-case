@@ -300,6 +300,131 @@
                     </button>
                 </div>
 
+                {{-- Posisi kegiatan aktif di alur pindai --}}
+                @if ($flow)
+                    @php
+                        $packLeft = $flow['packMissing'];
+                        $retLeft = $flow['returnPending'];
+                        $chips = fn ($names) => $names->take(6);
+                    @endphp
+                    <div class="mt-6 rounded-2xl border border-border bg-card p-4 sm:p-5">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <p class="text-sm font-semibold text-foreground">{{ $flow['activity']->name }}</p>
+                            <a href="{{ route('activities.show', $flow['activity']) }}" class="text-xs font-semibold text-primary hover:underline">Buka kegiatan</a>
+                        </div>
+
+                        <ol class="mt-4 flex flex-col gap-4">
+                            {{-- Berangkat --}}
+                            <li class="flex gap-3">
+                                <span class="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full {{ $flow['packTotal'] > 0 && $packLeft->isEmpty() ? 'bg-success/10 text-success' : 'bg-primary/10 text-primary' }}">
+                                    @if ($flow['packTotal'] > 0 && $packLeft->isEmpty())
+                                        <x-icon.check class="h-3.5 w-3.5" />
+                                    @else
+                                        <x-icon.luggage class="h-3.5 w-3.5" />
+                                    @endif
+                                </span>
+                                <div class="min-w-0 flex-1">
+                                    <p class="text-sm font-semibold text-foreground">
+                                        Sebelum berangkat
+                                        <span class="ml-1 text-xs font-medium text-muted-foreground">{{ $flow['packDone'] }} dari {{ $flow['packTotal'] }} barang terpindai</span>
+                                    </p>
+                                    @if ($flow['packTotal'] === 0)
+                                        <p class="mt-1 text-xs text-muted-foreground">Daftar bawaan masih kosong. Tambahkan barang di kegiatan ini dulu.</p>
+                                    @elseif ($packLeft->isEmpty())
+                                        <p class="mt-1 text-xs text-success">Semua barang sudah di tas. Siap berangkat.</p>
+                                    @else
+                                        <p class="mt-1 text-xs text-muted-foreground">Belum dipindai:</p>
+                                        <div class="mt-1.5 flex flex-wrap gap-1.5">
+                                            @foreach ($chips($packLeft) as $name)
+                                                <span class="rounded-full bg-warning/10 px-2.5 py-0.5 text-xs font-medium text-warning">{{ $name }}</span>
+                                            @endforeach
+                                            @if ($packLeft->count() > 6)
+                                                <span class="px-1 text-xs text-muted-foreground">+{{ $packLeft->count() - 6 }} lagi</span>
+                                            @endif
+                                        </div>
+                                    @endif
+                                </div>
+                            </li>
+
+                            {{-- Pulang --}}
+                            <li class="flex gap-3">
+                                <span class="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full {{ $flow['returnOpen'] && $retLeft->isEmpty() ? 'bg-success/10 text-success' : 'bg-primary/10 text-primary' }}">
+                                    @if ($flow['returnOpen'] && $retLeft->isEmpty())
+                                        <x-icon.check class="h-3.5 w-3.5" />
+                                    @else
+                                        <x-icon.home class="h-3.5 w-3.5" />
+                                    @endif
+                                </span>
+                                <div class="min-w-0 flex-1">
+                                    <p class="text-sm font-semibold text-foreground">
+                                        Sebelum pulang
+                                        @if ($flow['returnOpen'])
+                                            <span class="ml-1 text-xs font-medium text-muted-foreground">{{ $flow['returnedCount'] }} dari {{ $flow['packedCount'] }} barang sudah kembali</span>
+                                        @endif
+                                    </p>
+                                    @if (! $flow['returnOpen'])
+                                        <p class="mt-1 text-xs text-muted-foreground">
+                                            Belum dimulai. Pilih Scan Pulang saat kamu mau pulang, lalu pindai barang yang kamu bawa tadi.
+                                        </p>
+                                    @elseif ($retLeft->isEmpty())
+                                        <p class="mt-1 text-xs text-success">
+                                            Semua barang sudah kembali atau sudah kamu jelaskan. Aman untuk pulang.
+                                        </p>
+                                    @else
+                                        <p class="mt-1 text-xs text-muted-foreground">Belum kembali:</p>
+                                        <div class="mt-1.5 flex flex-wrap gap-1.5">
+                                            @foreach ($chips($retLeft) as $name)
+                                                <span class="rounded-full bg-destructive/10 px-2.5 py-0.5 text-xs font-medium text-destructive">{{ $name }}</span>
+                                            @endforeach
+                                            @if ($retLeft->count() > 6)
+                                                <span class="px-1 text-xs text-muted-foreground">+{{ $retLeft->count() - 6 }} lagi</span>
+                                            @endif
+                                        </div>
+                                        <p class="mt-2 text-xs text-muted-foreground">
+                                            Cari dan pindai barangnya. Kalau memang tidak ada, jelaskan di
+                                            <a href="{{ route('activities.show', $flow['activity']) }}" class="font-semibold text-primary hover:underline">Cek Pulang</a>:
+                                            dipinjam atau dititipkan, atau hilang.
+                                        </p>
+                                    @endif
+                                    @if ($flow['resolvedCount'] > 0)
+                                        <p class="mt-1 text-xs text-muted-foreground">{{ $flow['resolvedCount'] }} barang sudah dicatat dipinjam, dititipkan, atau hilang.</p>
+                                    @endif
+                                </div>
+                            </li>
+                        </ol>
+                    </div>
+                @else
+                    <div class="mt-6 rounded-2xl border border-dashed border-border bg-card p-4 text-sm text-muted-foreground sm:p-5">
+                        Belum ada kegiatan aktif, jadi pindai belum bisa dicatat.
+                        <a href="{{ route('activities.index') }}" class="font-semibold text-primary hover:underline">Pilih atau buat kegiatan</a>.
+                    </div>
+                @endif
+
+                {{-- Penjelasan alur --}}
+                <details class="mt-3 rounded-2xl border border-border bg-card px-4 py-1 sm:px-5" @if ($scans->isEmpty()) open @endif>
+                    <summary class="flex min-h-11 cursor-pointer items-center text-sm font-semibold text-foreground">Bagaimana alur pindainya?</summary>
+                    <div class="grid gap-5 pb-4 pt-1 text-sm text-muted-foreground sm:grid-cols-2">
+                        <div>
+                            <p class="font-semibold text-foreground">Scan Berangkat</p>
+                            <ol class="mt-2 list-decimal space-y-1.5 pl-5">
+                                <li>Aktifkan kegiatan, lalu pilih Scan Berangkat.</li>
+                                <li>Tempelkan tiap barang ke box. Setiap kali, aplikasi menunjukkan barang yang masih kurang.</li>
+                                <li>Kalau semua barang di daftar sudah terpindai, kamu siap berangkat.</li>
+                                <li>Barang yang tidak ada di daftar tetap tercatat sebagai barang tambahan.</li>
+                            </ol>
+                        </div>
+                        <div>
+                            <p class="font-semibold text-foreground">Scan Pulang</p>
+                            <ol class="mt-2 list-decimal space-y-1.5 pl-5">
+                                <li>Pilih Scan Pulang, lalu pindai semua barang yang kamu bawa tadi.</li>
+                                <li>Barang yang sudah dipindai saat berangkat tapi belum kembali muncul sebagai peringatan, dan tercatat di riwayat.</li>
+                                <li>Peringatan itu harus kamu tutup di Cek Pulang: dipinjam atau dititipkan, atau hilang. Barang berharga yang hilang perlu keterangan terakhir terlihat.</li>
+                                <li>Kalau barangnya ketemu lalu dipindai, catatannya hilang sendiri.</li>
+                            </ol>
+                        </div>
+                    </div>
+                </details>
+
                 {{-- Filter bar --}}
                 <div class="mt-6 flex flex-col gap-3 rounded-2xl border border-border bg-card p-3 sm:flex-row sm:items-center">
                     <div class="relative flex-1">
